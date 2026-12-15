@@ -81,8 +81,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function animarBarra(botao) {
-        const porcentagem = parseInt(botao.getAttribute('data-porcentagem'), 10);
-        if (isNaN(porcentagem)) return;
+        const valorConfigurado = botao.getAttribute('data-porcentagem');
+        const porcentagem = Number(valorConfigurado);
+        if (valorConfigurado === null || valorConfigurado.trim() === '' || !Number.isFinite(porcentagem)) return;
+        const casasDecimais = (valorConfigurado.split('.')[1] || '').length;
 
         let spanPorcentagem = botao.querySelector('.porcentagem');
         let visual = botao.querySelector('.formacao-visual');
@@ -136,23 +138,25 @@ document.addEventListener("DOMContentLoaded", function () {
         let valorAtual = 0;
         const duracao = 1200;
         const intervalo = 30;
-        const passo = Math.max(1, Math.floor(porcentagem / (duracao / intervalo)));
 
         visual.style.setProperty('--progress', '0');
 
         setTimeout(() => {
+            const inicioAnimacao = Date.now();
             const animacao = setInterval(() => {
-                valorAtual += passo;
-                if (valorAtual >= porcentagem) {
-                    valorAtual = porcentagem;
+                const progressoAnimacao = Math.min((Date.now() - inicioAnimacao) / duracao, 1);
+                valorAtual = porcentagem * progressoAnimacao;
+                const valorFormatado = valorAtual.toFixed(casasDecimais);
+
+                if (progressoAnimacao >= 1) {
                     clearInterval(animacao);
                     if (porcentagem === 100) {
                         const formacao = botao.closest('.formacao');
                         if (formacao) formacao.classList.add('formacao-concluida');
                     }
                 }
-                visual.style.setProperty('--progress', String(valorAtual));
-                valorTexto.textContent = valorAtual + '%';
+                visual.style.setProperty('--progress', valorFormatado);
+                valorTexto.textContent = valorFormatado + '%';
             }, intervalo);
         }, 150);
     }
